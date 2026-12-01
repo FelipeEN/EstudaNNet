@@ -2,7 +2,7 @@ import { showView } from "./navigation.js";
 import { setStatus } from "../components/status.js";
 
 import { turmaNameFromCode } from "../utils/helpers.js";
-import { createDifficulty } from "../data/dataService.js";
+import { createDifficulty, hasSubmitted, normalizeChoice } from "../data/dataService.js";
 
 let selectedSubject = "";
 let selectedTopic = "";
@@ -11,6 +11,34 @@ let sdkReady = false;
 
 export function setSdkReady(value) {
   sdkReady = value;
+}
+
+function refreshTopics() {
+  document.querySelectorAll(".topic-choice").forEach(button => {
+    let sent = false;
+    try {
+      sent = Boolean(activeClassCode && selectedSubject && hasSubmitted({
+        turma_code: activeClassCode, subject: selectedSubject, topic: button.dataset.topic
+      }));
+    } catch (error) {
+      console.error("Erro ao consultar envios:", error);
+    }
+    button.disabled = sent;
+    button.classList.toggle("opacity-60", sent);
+    let badge = button.querySelector(".sent-label");
+    if (sent && !badge) {
+      badge = document.createElement("span");
+      badge.className = "sent-label block text-sm font-bold";
+      badge.textContent = "Já enviado";
+      button.appendChild(badge);
+    } else if (!sent && badge) {
+      badge.remove();
+    }
+    if (sent) {
+      button.classList.remove("selected");
+      if (normalizeChoice(selectedTopic) === normalizeChoice(button.dataset.topic)) selectedTopic = "";
+    }
+  });
 }
 
 export function setupStudentAccess() {
@@ -37,6 +65,7 @@ export function setupStudentAccess() {
     }
 
     activeClassCode = code;
+    refreshTopics();
 
     const status = document.getElementById("student-access-status");
 
@@ -60,6 +89,7 @@ export function setupSubjectSelection() {
       });
 
       button.classList.add("selected");
+      refreshTopics();
     });
   });
 }
@@ -69,6 +99,7 @@ export function setupTopicSelection() {
 
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
+      if (button.disabled) return;
       selectedTopic = button.dataset.topic;
 
       buttons.forEach((item) => {
@@ -81,6 +112,7 @@ export function setupTopicSelection() {
 }
 
 export function setupDifficultyForm() {
+  window.addEventListener("storage", refreshTopics);
   const form = document.getElementById("difficulty-form");
 
   if (!form) {
@@ -108,15 +140,6 @@ export function setupDifficultyForm() {
       setStatus(
         "submission-status",
         "Escolha um assunto.",
-        "bg-red-50 text-red-700"
-      );
-      return;
-    }
-
-    if (!difficultyText) {
-      setStatus(
-        "submission-status",
-        "Conte um pouco sobre sua dificuldade.",
         "bg-red-50 text-red-700"
       );
       return;
@@ -158,11 +181,10 @@ export function setupDifficultyForm() {
 
       if (result && result.isOk) {
         textArea.value = "";
-        selectedSubject = "";
         selectedTopic = "";
 
         document
-          .querySelectorAll(".subject-choice, .topic-choice")
+          .querySelectorAll(".topic-choice")
           .forEach((item) => {
             item.classList.remove("selected");
           });
@@ -175,7 +197,7 @@ export function setupDifficultyForm() {
       } else {
         setStatus(
           "submission-status",
-          "Não foi possível enviar sua dificuldade.",
+          result?.message || "Não foi possível enviar sua dificuldade.",
           "bg-red-50 text-red-700"
         );
       }
@@ -188,6 +210,7 @@ export function setupDifficultyForm() {
         "bg-red-50 text-red-700"
       );
     } finally {
+      refreshTopics();
       if (submitButton) {
         submitButton.disabled = false;
         submitButton.classList.remove("opacity-60", "cursor-wait");

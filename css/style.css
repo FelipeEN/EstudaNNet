@@ -74,3 +74,15 @@ select:focus-visible {
 .soft-shadow {
   box-shadow: 0 20px 50px rgba(20, 33, 61, .10);
 }
+
+.difficulty-chart { list-style:none; padding:0; display:grid; gap:1.5rem; }
+.difficulty-group { min-width:0; border-bottom:1px solid #e2e8f0; padding-bottom:1.5rem; }
+.difficulty-heading { display:flex; align-items:start; gap:1rem; justify-content:space-between; }
+.difficulty-names { min-width:0; overflow-wrap:anywhere; }
+.difficulty-count { flex-shrink:0; font-weight:700; color:var(--blue); }
+.difficulty-track { margin-top:.75rem; background:#dbeafe; border-radius:999px; overflow:hidden; }
+.difficulty-bar { height:1rem; min-width:3px; background:var(--blue); border-radius:inherit; }
+.difficulty-details { margin-top:.75rem; }
+.difficulty-details summary { cursor:pointer; padding:.5rem 0; }
+.difficulty-details summary:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+.difficulty-records { display:grid; gap:.75rem; margin-top:.75rem; overflow-wrap:anywhere; }

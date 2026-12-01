@@ -1,4 +1,4 @@
-export function createFeedbackCard(record) {
+export function createFeedbackCard(record, { showClass = true } = {}) {
   const card = document.createElement("article");
   card.className =
     "feedback-card rounded-2xl border border-slate-100 bg-slate-50 p-5";
@@ -22,7 +22,8 @@ export function createFeedbackCard(record) {
     }
   );
 
-  top.append(classTag, date);
+  if (showClass) top.append(classTag);
+  top.append(date);
 
   const title = document.createElement("h3");
   title.className = "mt-4 text-lg font-bold text-slate-900";
@@ -34,7 +35,9 @@ export function createFeedbackCard(record) {
 
   const copy = document.createElement("p");
   copy.className = "mt-4 leading-relaxed text-slate-600";
-  copy.textContent = `“${record.difficulty_text}”`;
+  copy.style.whiteSpace = "pre-wrap";
+  copy.textContent = String(record.difficulty_text ?? "").trim()
+    ? record.difficulty_text : "Sem descrição.";
 
   card.append(top, title, subject, copy);
 
